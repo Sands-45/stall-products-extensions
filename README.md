@@ -1,9 +1,25 @@
-# Stall Customers Extension
+# Stall Products Extension
 
-This extension provides customer management in Stall Flex.
+This extension provides product lookup and product detail views in Stall Flex.
 
 ## What It Supports
-- View customers.
-- Create customers.
-- Update customer details.
-- View linked orders for a customer.
+- Lookup list of products from local source (`products`).
+- View product details from lookup.
+- Open targeted product tabs directly from lookup actions:
+  - pricing
+  - inventory
+  - variants
+
+## Routes
+- `/extensions/products/view-product?id=<product_id>`
+- `/extensions/products/view-product?id=<product_id>&tab=pricing`
+- `/extensions/products/view-product?id=<product_id>&tab=inventory`
+- `/extensions/products/view-product?id=<product_id>&tab=variants`
+
+## Commands
+```bash
+bun install
+bun run test
+bun run dev
+bun run build
+```
