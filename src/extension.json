@@ -1,0 +1,17 @@
+{
+  "$schema": "https://raw.githubusercontent.com/PoggoLLC/stall-extensions/refs/heads/main/schema/v1/schema.json",
+  "id": "products",
+  "name": "Products",
+  "description": "Extension for managing products",
+  "keywords": ["products", "inventory", "catalog"],
+  "icon": "/assets/icon.png",
+  "version": "0.0.1",
+  "authors": ["Stall"],
+  "repo": "https://github.com/stall/products",
+  "homepage": "https://github.com/stallpos/products",
+  "entrypoint": {
+    "id": "products",
+    "type": "lookup"
+  },
+  "offline_ready": true
+}
