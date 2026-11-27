@@ -1,12 +1,11 @@
 import React from "react";
-import { useLiveQuery } from "dexie-react-hooks";
-import { local_db } from "@use-stall/core";
+import { db, session, useLiveQuery } from "@use-stall/host";
 import { motion } from "framer-motion";
 import type {
   RuntimeProps,
   UnifiedCategoryType,
   UnifiedCollectionType,
-  UnifiedInventoryLevelType,
+  UnifiedInventoryItemType,
   UnifiedLocationType,
   UnifiedProductType,
   UnifiedVariantsType,
@@ -18,7 +17,10 @@ import {
   format_currency,
   format_date,
   format_quantity,
+  main_variant,
+  pick_price,
   safe_to_string,
+  sum_stock,
 } from "./utils";
 
 const product_metrics = [
@@ -60,15 +62,15 @@ const ViewProductPage = ({ base_currency }: RuntimeProps) => {
   }, [tab_query]);
 
   const product = useLiveQuery(
-    () => local_db.products.get(product_id as never),
+    () => db.products.get(product_id),
     [product_id],
   ) as UnifiedProductType | undefined;
 
   const variant_list = useLiveQuery(
     () =>
-      local_db.variants
+      db.variants
         .where("product_id")
-        .equals(product_id as never)
+        .equals(product_id)
         .toArray(),
     [product_id],
     [],
@@ -76,16 +78,16 @@ const ViewProductPage = ({ base_currency }: RuntimeProps) => {
 
   const inventory_levels = useLiveQuery(
     () =>
-      local_db.inventory_levels
+      db.inventory_levels
         .where("product_id")
-        .equals(product_id as never)
+        .equals(product_id)
         .toArray(),
     [product_id],
     [],
-  ) as UnifiedInventoryLevelType[];
+  ) as UnifiedInventoryItemType[];
 
   const location_list = useLiveQuery(
-    () => local_db.locations.toArray(),
+    () => db.locations.toArray(),
     [],
     [],
   ) as UnifiedLocationType[];
@@ -97,7 +99,7 @@ const ViewProductPage = ({ base_currency }: RuntimeProps) => {
   const categories = useLiveQuery(
     () => {
       if (!category_ids.length) return Promise.resolve([]);
-      return local_db.categories.where("id").anyOf(category_ids as never[]).toArray();
+      return db.categories.where("id").anyOf(category_ids).toArray();
     },
     [category_ids.join(",")],
     [],
@@ -110,9 +112,9 @@ const ViewProductPage = ({ base_currency }: RuntimeProps) => {
   const collections = useLiveQuery(
     () => {
       if (!collection_ids.length) return Promise.resolve([]);
-      return local_db.collections
+      return db.collections
         .where("id")
-        .anyOf(collection_ids as never[])
+        .anyOf(collection_ids)
         .toArray();
     },
     [collection_ids.join(",")],
@@ -138,7 +140,12 @@ const ViewProductPage = ({ base_currency }: RuntimeProps) => {
     [product?.tags],
   );
 
-  const product_image = product?.thumbnail || product?.images?.[0]?.src || "";
+  const product_image = product?.thumbnail || product?.images?.[0] || "";
+
+  const location = session.location()?.id ?? "";
+  const currency = session.currency() || base_currency || "USD";
+  const main = main_variant(variant_list);
+  const price = pick_price(main?.prices ?? [], location);
 
   if (!product_id) {
     return (
@@ -207,7 +214,7 @@ const ViewProductPage = ({ base_currency }: RuntimeProps) => {
                     {capitalize_words(product.type)}
                   </span>
                   <span className="rounded-md border border-border px-2 py-1">
-                    SKU: {safe_to_string(product.sku)}
+                    SKU: {safe_to_string(main?.sku)}
                   </span>
                 </div>
               </div>
@@ -275,7 +282,9 @@ const ViewProductPage = ({ base_currency }: RuntimeProps) => {
                   </div>
                   <div className="flex items-center justify-between gap-4">
                     <span className="text-muted-foreground">Weight</span>
-                    <span className="font-medium">{safe_to_string(product.weight)}</span>
+                    <span className="font-medium">{safe_to_string(
+                        [main?.weight, main?.weight_unit].filter(Boolean).join(" "),
+                      )}</span>
                   </div>
                   <div className="flex items-center justify-between gap-4">
                     <span className="text-muted-foreground">Created At</span>
@@ -348,39 +357,30 @@ const ViewProductPage = ({ base_currency }: RuntimeProps) => {
                 <div className="flex items-center justify-between gap-4">
                   <span className="text-muted-foreground">Currency</span>
                   <span className="font-medium">
-                    {safe_to_string(product.price_currency || base_currency || "USD")}
+                    {safe_to_string(currency)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-4">
                   <span className="text-muted-foreground">Price</span>
                   <span className="font-medium">
-                    {format_currency(
-                      product.price,
-                      product.price_currency || base_currency || "USD",
-                    )}
+                    {format_currency(price?.price, currency)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-4">
                   <span className="text-muted-foreground">Sale Price</span>
                   <span className="font-medium">
-                    {format_currency(
-                      product.sale_price,
-                      product.price_currency || base_currency || "USD",
-                    )}
+                    {format_currency(price?.sale_price, currency)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-4">
                   <span className="text-muted-foreground">Cost Price</span>
                   <span className="font-medium">
-                    {format_currency(
-                      product.cost_price,
-                      product.price_currency || base_currency || "USD",
-                    )}
+                    {format_currency(price?.cost_price, currency)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-4">
                   <span className="text-muted-foreground">On Sale</span>
-                  <span className="font-medium">{product.on_sale ? "Yes" : "No"}</span>
+                  <span className="font-medium">{price?.on_sale ? "Yes" : "No"}</span>
                 </div>
                 <div className="flex items-center justify-between gap-4">
                   <span className="text-muted-foreground">Taxable</span>
@@ -399,7 +399,7 @@ const ViewProductPage = ({ base_currency }: RuntimeProps) => {
                     >
                       <p className="text-xs text-muted-foreground">{metric.label}</p>
                       <p className="mt-1 text-sm font-semibold">
-                        {format_quantity(product[metric.key])}
+                        {format_quantity(sum_stock(inventory_levels, metric.key))}
                       </p>
                     </div>
                   ))}
@@ -450,8 +450,8 @@ const ViewProductPage = ({ base_currency }: RuntimeProps) => {
                         <p className="font-semibold">{variant.title}</p>
                         <p className="text-xs text-muted-foreground">
                           {format_currency(
-                            variant.price,
-                            product.price_currency || base_currency || "USD",
+                            pick_price(variant.prices, location)?.price,
+                            currency,
                           )}
                         </p>
                       </div>
@@ -459,7 +459,12 @@ const ViewProductPage = ({ base_currency }: RuntimeProps) => {
                       <div className="mt-2 grid grid-cols-2 gap-2 text-xs md:grid-cols-4">
                         <span>SKU: {safe_to_string(variant.sku)}</span>
                         <span>Barcode: {safe_to_string(variant.barcode)}</span>
-                        <span>In Stock: {format_quantity(variant.in_stock)}</span>
+                        <span>In Stock: {format_quantity(
+                            sum_stock(
+                              inventory_levels.filter((level) => level.variant_id === variant.id),
+                              "in_stock",
+                            ),
+                          )}</span>
                         <span>Status: {capitalize_words(variant.status)}</span>
                       </div>
 

@@ -1,11 +1,11 @@
 {
-  "$schema": "https://extensions.stallpos.com/schema/v1/schema.json",
+  "$schema": "https://extensions.stallpos.com/schema/v2/schema.json",
   "id": "products",
   "name": "Products",
   "description": "Extension for managing products",
   "keywords": ["products", "inventory", "catalog"],
   "icon": "/assets/icon.png",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "authors": ["Stall"],
   "repo": "https://github.com/stall/products",
   "homepage": "https://github.com/stallpos/products",
@@ -13,5 +13,6 @@
     "id": "products",
     "type": "lookup"
   },
+  "scopes": ["products", "variants", "categories", "collections", "inventory", "locations"],
   "offline_ready": true
 }

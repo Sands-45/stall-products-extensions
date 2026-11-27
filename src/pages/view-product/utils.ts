@@ -1,3 +1,9 @@
+import type {
+  UnifiedInventoryItemType,
+  UnifiedVariantPriceType,
+  UnifiedVariantsType,
+} from "@use-stall/types";
+
 export const safe_to_string = (value: unknown): string => {
   if (value === null || value === undefined) return "-";
   const output = String(value).trim();
@@ -68,3 +74,19 @@ export const format_date = (value: string | undefined): string => {
     minute: "2-digit",
   }).format(date);
 };
+
+export const pick_price = (prices: UnifiedVariantPriceType[], location: string) => {
+  const list = Array.isArray(prices) ? prices : [];
+  return list.find((entry) => entry.locations?.includes(location)) ?? list[0];
+};
+
+export const main_variant = (variants: UnifiedVariantsType[]) =>
+  variants.find((variant) => variant.default) ?? variants[0];
+
+export const sum_stock = (
+  levels: UnifiedInventoryItemType[],
+  key: "in_stock" | "on_hand" | "committed" | "unavailable" | "low_stock_threshold",
+) =>
+  key === "low_stock_threshold"
+    ? Math.max(0, ...levels.map((level) => safe_to_number(level[key])))
+    : levels.reduce((total, level) => total + safe_to_number(level[key]), 0);
