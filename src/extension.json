@@ -1,18 +1,45 @@
 {
-  "$schema": "https://extensions.stallpos.com/schema/v2/schema.json",
   "id": "products",
   "name": "Products",
   "description": "Extension for managing products",
-  "keywords": ["products", "inventory", "catalog"],
+  "keywords": [
+    "products",
+    "inventory",
+    "catalog"
+  ],
   "icon": "/assets/icon.png",
-  "version": "0.0.3",
-  "authors": ["Stall"],
-  "repo": "https://github.com/stall/products",
-  "homepage": "https://github.com/stallpos/products",
+  "version": "0.0.4",
+  "authors": [
+    "Stall"
+  ],
   "entrypoint": {
     "id": "products",
     "type": "lookup"
   },
-  "scopes": ["products", "variants", "categories", "collections", "inventory", "locations"],
-  "offline_ready": true
+  "scopes": [
+    "catalog",
+    "products",
+    "variants",
+    "categories",
+    "collections",
+    "inventory",
+    "locations"
+  ],
+  "widgets": [
+    {
+      "id": "products",
+      "title": "Products",
+      "icon": "",
+      "type": "value",
+      "configs": {
+        "value_handler": "products",
+        "badge_handler": "",
+        "required_permission": "",
+        "on_click": {
+          "type": "none",
+          "value": ""
+        }
+      }
+    }
+  ]
 }

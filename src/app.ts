@@ -1,4 +1,5 @@
 import type { StallExtension } from "@use-stall/types";
+import { db } from "@use-stall/host";
 import { LOOK_UP } from "./look-up";
 
 const app: StallExtension = {
@@ -6,12 +7,13 @@ const app: StallExtension = {
     {
       index: false,
       id: "view-product",
-      title: "View Product",
-      description: "View product details, variants, and inventory",
       ui: "view_product",
     },
   ],
   lookup: LOOK_UP,
+  handlers: {
+    products: () => db.catalog.count(),
+  },
 };
 
 export default app;
