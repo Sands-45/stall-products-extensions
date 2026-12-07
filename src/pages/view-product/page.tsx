@@ -1,5 +1,5 @@
 import React from "react";
-import { db, session, useLiveQuery } from "@use-stall/host";
+import { host } from "@use-stall/extensions/host";
 import { motion } from "framer-motion";
 import type {
   RuntimeProps,
@@ -22,6 +22,8 @@ import {
   safe_to_string,
   sum_stock,
 } from "./utils";
+
+const { db, session, useLiveQuery } = host;
 
 const product_metrics = [
   { key: "in_stock", label: "In Stock" },

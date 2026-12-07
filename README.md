@@ -19,7 +19,7 @@ This extension provides product lookup and product detail views in Stall Flex.
 ## Commands
 ```bash
 bun install
-bun run test
 bun run dev
+bun run check
 bun run build
 ```

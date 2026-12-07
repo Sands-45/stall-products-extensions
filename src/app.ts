@@ -1,6 +1,8 @@
 import type { StallExtension } from "@use-stall/types";
-import { db } from "@use-stall/host";
+import { host } from "@use-stall/extensions/host";
 import { LOOK_UP } from "./look-up";
+
+const { db } = host;
 
 const app: StallExtension = {
   pages: [
